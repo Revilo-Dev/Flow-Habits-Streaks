@@ -35,6 +35,7 @@ class AutoBackup(private val context: Context) {
 
     // Prefer the selected document folder and otherwise use the app backup folder
     fun run(keep: Int = 5) {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context)) return
         Log.i("AutoBackup", "Starting automatic backups...")
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val uriString = prefs.getString("publicBackupFolder", null)

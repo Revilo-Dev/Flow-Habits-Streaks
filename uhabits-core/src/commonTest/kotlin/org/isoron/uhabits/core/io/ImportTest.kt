@@ -160,16 +160,21 @@ class ImportTest : BaseUnitTest() {
         return h.originalEntries.get(LocalDate(year, month, day)).notes == notes
     }
 
-    private suspend fun importFromFile(assetFilename: String, countSkips: Boolean = false) {
+    private suspend fun importFromFile(
+        assetFilename: String,
+        countSkips: Boolean = false,
+        excludeFromPerfectStreak: Boolean = false
+    ) {
         val userFile = copyResourceToTempFile(assetFilename)
         assertTrue(userFile.exists())
         val dbOpener = databaseOpener()
-        if (countSkips) {
+        if (countSkips || excludeFromPerfectStreak) {
             val db = dbOpener.open(userFile.pathString)
             db.migrateTo(DATABASE_VERSION) { version ->
                 fileOpener.openResourceFile("migrations/${version.toString().padStart(2, '0')}.sql").lines().joinToString("\n")
             }
-            db.run("UPDATE Habits SET skips_count_towards_streaks = 1")
+            if (countSkips) db.run("UPDATE Habits SET skips_count_towards_streaks = 1")
+            if (excludeFromPerfectStreak) db.run("UPDATE Habits SET include_in_perfect_streak = 0")
             db.close()
         }
         val importer = GenericImporter(
@@ -202,5 +207,13 @@ class ImportTest : BaseUnitTest() {
         importFromFile("loop.db")
         assertTrue(habitList.size() > 0)
         assertTrue(habitList.none { it.skipsCountTowardsStreaks })
+        assertTrue(habitList.all { it.includeInPerfectStreak })
+    }
+
+    @Test
+    fun importsPerfectStreakExclusionFromBackups() = runTest {
+        importFromFile("loop.db", excludeFromPerfectStreak = true)
+        assertTrue(habitList.size() > 0)
+        assertTrue(habitList.none { it.includeInPerfectStreak })
     }
 }

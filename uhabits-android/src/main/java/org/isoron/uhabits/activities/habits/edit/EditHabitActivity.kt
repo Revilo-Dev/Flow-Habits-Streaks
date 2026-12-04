@@ -157,6 +157,7 @@ class EditHabitActivity : FlowActivity() {
             icon = habit.icon
             binding.countSkipsWeekly.isChecked = habit.skipsCountTowardsWeeklyStreak
             binding.countSkipsStreak.isChecked = habit.skipsCountTowardsStreaks
+            binding.includeInPerfectStreak.isChecked = habit.includeInPerfectStreak
             habit.reminder?.let {
                 reminderHour = it.hour
                 reminderMin = it.minute
@@ -184,6 +185,7 @@ class EditHabitActivity : FlowActivity() {
             icon = state.getString("icon", "")
             binding.countSkipsWeekly.isChecked = state.getBoolean("countSkipsWeekly")
             binding.countSkipsStreak.isChecked = state.getBoolean("countSkipsStreak")
+            binding.includeInPerfectStreak.isChecked = state.getBoolean("includeInPerfectStreak", true)
         }
 
         updateColors()
@@ -339,6 +341,7 @@ class EditHabitActivity : FlowActivity() {
         habit.color = color
         habit.skipsCountTowardsWeeklyStreak = binding.countSkipsWeekly.isChecked
         habit.skipsCountTowardsStreaks = binding.countSkipsStreak.isChecked
+        habit.includeInPerfectStreak = binding.includeInPerfectStreak.isChecked
         if (reminderHour >= 0) {
             habit.reminder = Reminder(reminderHour, reminderMin, reminderDays)
         } else {
@@ -683,6 +686,7 @@ class EditHabitActivity : FlowActivity() {
             putString("icon", icon)
             putBoolean("countSkipsWeekly", binding.countSkipsWeekly.isChecked)
             putBoolean("countSkipsStreak", binding.countSkipsStreak.isChecked)
+            putBoolean("includeInPerfectStreak", binding.includeInPerfectStreak.isChecked)
         }
     }
 }

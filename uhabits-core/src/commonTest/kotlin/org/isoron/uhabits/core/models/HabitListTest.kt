@@ -197,6 +197,7 @@ class HabitListTest : BaseUnitTest() {
         h2.question = "Did you wake up before 6am?"
         h2.description = ""
         h2.frequency = Frequency(2, 3)
+        h2.includeInPerfectStreak = false
         h2.color = PaletteColor(5)
         val h3 = fixtures.createNumericalHabit()
         list.add(h1)
@@ -204,10 +205,10 @@ class HabitListTest : BaseUnitTest() {
         list.add(h3)
         val expectedCSV =
             """
-            Position,Name,Type,Question,Description,FrequencyNumerator,FrequencyDenominator,Color,Unit,Target Type,Target Value,Archived?,Count Skips Towards Weekly Streak,Count Skips Towards Streak
-            001,Meditate,YES_NO,Did you meditate this morning?,this is a test description,1,1,#FF8F00,,,,false,false,false
-            002,Run,NUMERICAL,How many miles did you run today?,,1,1,#E64A19,miles,AT_LEAST,2.0,false,false,false
-            003,Wake up early,YES_NO,Did you wake up before 6am?,,2,3,#AFB42B,,,,false,false,false
+            Position,Name,Type,Question,Description,FrequencyNumerator,FrequencyDenominator,Color,Unit,Target Type,Target Value,Archived?,Count Skips Towards Weekly Streak,Count Skips Towards Streak,Include in Perfect Streak
+            001,Meditate,YES_NO,Did you meditate this morning?,this is a test description,1,1,#FF8F00,,,,false,false,false,true
+            002,Run,NUMERICAL,How many miles did you run today?,,1,1,#E64A19,miles,AT_LEAST,2.0,false,false,false,true
+            003,Wake up early,YES_NO,Did you wake up before 6am?,,2,3,#AFB42B,,,,false,false,false,false
 
             """.trimIndent()
         assertEquals(expectedCSV, list.writeCSV())

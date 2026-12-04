@@ -151,6 +151,29 @@ class HabitCardListCacheTest : BaseUnitTest() {
     }
 
     @Test
+    fun perfectStreakExclusionKeepsCompletionTotalsAndDetailInAgreement() {
+        habitList.removeAll()
+        val included = fixtures.createEmptyHabit()
+        val excluded = fixtures.createEmptyHabit().apply { includeInPerfectStreak = false }
+        habitList.add(included)
+        habitList.add(excluded)
+        included.computedEntries.add(Entry(today, Entry.YES_MANUAL))
+        excluded.computedEntries.add(Entry(today, Entry.NO))
+        cache.refreshAllHabits()
+        assertTrue(cache.getPerfectStreakSummary().todayComplete)
+        assertEquals(1, cache.getCompletionSummary().completed)
+        assertEquals(2, cache.getCompletionSummary().total)
+        assertEquals(
+            StreakProgress.build(habitList, preferences.firstWeekday).current?.length,
+            cache.getPerfectStreakSummary().currentStreak
+        )
+        included.includeInPerfectStreak = false
+        cache.refreshAllHabits()
+        assertFalse(cache.getPerfectStreakSummary().todayComplete)
+        assertEquals(0, cache.getPerfectStreakSummary().currentStreak)
+    }
+
+    @Test
     fun testRefreshWithNoChanges() {
         cache.refreshAllHabits()
         verify { listener.onRefreshFinished() }

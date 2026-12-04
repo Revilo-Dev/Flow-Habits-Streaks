@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flow_developer_settings">Developer settings</string>
+    <string name="flow_test_profile">Enable test profile</string>
+    <string name="flow_test_profile_summary">Switch to separate test data with 15 sample habits and recent entries. Turn off to return to your habits.</string>
+</resources>

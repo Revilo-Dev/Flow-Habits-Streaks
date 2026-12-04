@@ -24,6 +24,7 @@ class AccessibleHistoryChartView @JvmOverloads constructor(
 ) : AndroidDataView(context, attrs) {
     private val chart get() = view as? HistoryChart
     private var geometryKey = ""
+    var isReadOnly = false
     private val helper = object : ExploreByTouchHelper(this) {
         override fun getVirtualViewAt(x: Float, y: Float): Int {
             val density = resources.displayMetrics.density
@@ -71,7 +72,12 @@ class AccessibleHistoryChartView @JvmOverloads constructor(
                 dateFormat.format(Date(day.date.unixTime)),
                 state + note
             )
-            node.className = android.widget.Button::class.java.name
+            node.className = if (isReadOnly) {
+                android.widget.TextView::class.java.name
+            } else {
+                android.widget.Button::class.java.name
+            }
+            if (isReadOnly) return
             node.isClickable = true
             node.isLongClickable = true
             node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
@@ -84,6 +90,7 @@ class AccessibleHistoryChartView @JvmOverloads constructor(
         }
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
+            if (isReadOnly) return false
             val day = chart?.visibleDays()?.getOrNull(id) ?: return false
             val density = resources.displayMetrics.density
             setInteractionPoint(

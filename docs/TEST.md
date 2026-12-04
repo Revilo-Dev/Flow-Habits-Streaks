@@ -43,7 +43,8 @@ and check that the same area is sampled. Change the system and custom accents
 and confirm that the New habit pill updates and the calendar icon matches its
 habit colour.
 
-`StreakProgressTest` covers current and previous perfect streaks, archived habits,
+`StreakProgressTest` covers unanswered habits with different start dates, entirely
+unanswered days, explicit failures, current and previous perfect streaks, archived habits,
 numerical at-most targets, empty histories, the global perfect-streak skip setting, and the distinction between a skipped
 day in a habit streak and a perfect day, including the unsaved series supplied to
 the shared calendar and completion chart. `StreakProgressCardsTest` checks shared
@@ -55,6 +56,28 @@ Toggle **Count skips towards perfect streak** and verify that the home summary a
 Perfect streaks calendar agree while completion totals stay unchanged. Check that
 the per-habit daily streak switch remains independent and is available even when
 entry skip actions are disabled. Both skip-counting settings default to off.
+
+With global skip counting off, enable daily skip counting for one habit and verify
+its skips qualify on the combined Perfect Streak while another habit with counting
+off still breaks it. Unanswered habits must be neutral and entirely unanswered
+days must earn no credit. `TestProfileTest` covers sample habit creation and retained
+data on repeat initialization.
+
+Turn off **Include in Perfect Streak** in a habit editor and check that misses on
+that habit stop breaking the combined streak, while normal completion totals and
+its individual streak remain unchanged. Excluding every habit must earn no perfect
+days. Core tests cover exclusion, calendar range, persistence, import defaults and
+round trips, and agreement between the home summary and detail page. The editor
+instrumentation checks that the switch defaults on, survives recreation, and only
+changes the saved habit after Save.
+
+Tap the About version five times, enable the test profile, edit a sample entry,
+disable the profile, and verify that the original habits and answers return.
+Enable it again and verify the test edit is retained. Check that automatic backups
+and widget or reminder actions do not use sample data. On both streak pages verify
+the shorter header fully contains its streak card at larger font sizes. Tap and
+long press the embedded calendar to confirm it cannot edit; use Edit to open the
+habit history editor and confirm edits remain possible there.
 
 For the streak screen, open the home card, swipe to older calendar dates, rotate the
 device, open a habit summary, and check previous-streak pagination. Verify menus

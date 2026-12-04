@@ -6,10 +6,14 @@ import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.NumericalHabitType
 
 object PerfectDays {
-    fun isPerfect(habits: List<Habit>, date: LocalDate, countSkips: Boolean = false): Boolean =
-        habits.isNotEmpty() && habits.all {
-            isComplete(it, date) || (countSkips && it.computedEntries.get(date).value == Entry.SKIP)
+    fun isPerfect(habits: List<Habit>, date: LocalDate, countSkips: Boolean = false): Boolean {
+        // Unanswered habits are neutral but an entirely unanswered day earns no credit
+        val answered = habits.filter { it.includeInPerfectStreak && it.computedEntries.get(date).value != Entry.UNKNOWN }
+        return answered.isNotEmpty() && answered.all {
+            isComplete(it, date) ||
+                ((countSkips || it.skipsCountTowardsStreaks) && it.computedEntries.get(date).value == Entry.SKIP)
         }
+    }
 
     fun isComplete(habit: Habit, date: LocalDate): Boolean {
         val value = habit.computedEntries.get(date).value

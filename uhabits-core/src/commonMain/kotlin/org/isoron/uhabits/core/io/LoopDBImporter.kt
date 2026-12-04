@@ -124,7 +124,7 @@ class LoopDBImporter(
             "SELECT id, name, description, question, freq_num, freq_den, color, " +
                 "position, reminder_hour, reminder_min, reminder_days, highlight, " +
                 "archived, type, target_value, target_type, unit, uuid, icon, " +
-                "skips_count_towards_streaks, skips_count_towards_weekly_streak " +
+                "skips_count_towards_streaks, skips_count_towards_weekly_streak, include_in_perfect_streak " +
                 "FROM Habits ORDER BY position"
         ) { stmt ->
             result.add(
@@ -149,7 +149,8 @@ class LoopDBImporter(
                     uuid = stmt.getTextOrNull(17),
                     icon = stmt.getTextOrNull(18) ?: "",
                     skipsCountTowardsStreaks = stmt.getInt(19) != 0,
-                    skipsCountTowardsWeeklyStreak = stmt.getInt(20) != 0
+                    skipsCountTowardsWeeklyStreak = stmt.getInt(20) != 0,
+                    includeInPerfectStreak = stmt.getInt(21) != 0
                 )
             )
         }

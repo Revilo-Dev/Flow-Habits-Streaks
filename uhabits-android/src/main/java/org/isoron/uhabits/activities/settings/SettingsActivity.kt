@@ -52,14 +52,17 @@ class SettingsActivity : FlowActivity() {
         )
         binding.toolbar.setNavigationIcon(R.drawable.flow_ic_back)
         binding.toolbar.setNavigationOnClickListener { finish() }
-        binding.collapsingToolbar.title = resources.getString(R.string.settings)
+        val title = getString(
+            if (intent.getBooleanExtra("developerSettings", false)) R.string.flow_developer_settings else R.string.settings
+        )
+        binding.collapsingToolbar.title = title
         binding.collapsingToolbar.setContentScrimColor(Color.TRANSPARENT)
         binding.collapsingToolbar.setStatusBarScrimColor(Color.TRANSPARENT)
         binding.toolbar.setBackgroundColor(Color.TRANSPARENT)
         binding.toolbar.elevation = 0f
         binding.toolbar.setTitleTextAppearance(this, R.style.TextAppearance_Flow_CompactTitle)
         binding.appBar.bindFlowHeader(binding.toolbar) { collapsed, _ ->
-            binding.toolbar.title = if (collapsed) getString(R.string.settings) else ""
+            binding.toolbar.title = if (collapsed) title else ""
         }
         binding.root.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
             if ((bottom - top) / resources.displayMetrics.density < 480) {

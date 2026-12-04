@@ -18,10 +18,10 @@
  */
 package org.isoron.uhabits.activities.about
 
-import org.isoron.uhabits.R
+import android.content.Intent
+import org.isoron.uhabits.activities.settings.SettingsActivity
 import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.intents.IntentFactory
-import org.isoron.uhabits.utils.showMessage
 import org.isoron.uhabits.utils.startActivitySafely
 
 class AboutScreen(
@@ -46,9 +46,6 @@ class AboutScreen(
     fun showSourceCodeWebsite() =
         activity.startActivitySafely(intents.viewSourceCode(activity))
 
-    fun showTranslationWebsite() =
-        activity.startActivitySafely(intents.helpTranslate(activity))
-
     fun showPrivacyPolicyWebsite() =
         activity.startActivitySafely(intents.privacyPolicy(activity))
 
@@ -59,7 +56,10 @@ class AboutScreen(
         developerCountdown--
         if (developerCountdown == 0) {
             prefs.isDeveloper = true
-            activity.showMessage(activity.resources.getString(R.string.you_are_now_a_developer))
+            developerCountdown = 5
+            activity.startActivity(
+                Intent(activity, SettingsActivity::class.java).putExtra("developerSettings", true)
+            )
         }
     }
 }

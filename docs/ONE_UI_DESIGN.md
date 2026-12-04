@@ -11,14 +11,14 @@ This implementation keeps Flow's single habit list, detail pages, and Material c
 | Layout | Shared 24 dp content keyline and a centered content column up to 840 dp | BASE05, PAGE01, ADAPT01, ADAPT02 |
 | Headers | 32 sp expanded and 20 sp compact titles with persistent collapsed identity; compact headers in short windows | HEAD04, HEAD06, HEAD08, ACCESS03 |
 | Actions | Targets of at least 48 dp, direct Settings access, a bottom-centred New habit pill, and bottom-corner search | CTRL08, ACT06, ACT08, DEPTH09 |
-| Habit rows | Row opens detail; trailing controls record the selected date; wrapping habit names and explicit accessibility states | LIST03, LIST10, LIST11, ACCESS07 |
+| Habit rows | Row opens detail; trailing controls record the selected date; smaller single-line names and explicit accessibility states | LIST03, LIST10, LIST11, ACCESS07 |
 | Selection | Labeled actions, selected count, explicit exit, and a horizontally scrollable action region | ACT01, MENU08, LIST12 |
 | Reordering | Drag in manual order or use Move up and Move down from the reorder handle | GEST04, ACCESS11 |
 | Search | Separate Clear query and Close actions; query and mode restored with the activity; distinct empty and filtered states | SEARCH02, SEARCH04, SEARCH05, PAGE06 |
 | Timeline | Visible date navigation buttons and columns adapted to available width and font size | PICK05, GEST12, ADAPT01 |
 | Drafts | Save commits; Cancel and Back share dirty draft handling; valid input survives errors and activity recreation | FORM05, FORM07, FORM08, DIALOG05 |
 | Entry dialogs | Bottom placement with constrained width, scrolling content, localized numeric validation, and retained drafts | DIALOG07, DIALOG10, FORM09, ADAPT06 |
-| Calendar | Day labels include date, state, and note availability; noted days preview before explicit editing; a textual legend accompanies history | ACCESS09, HABIT03, PICK05 |
+| Calendar | Day labels include date, state, and note availability; detail calendars are read only and the Edit button opens editing; the textual key is omitted | ACCESS09, HABIT03, PICK05 |
 | Colors | Semantic Flow foreground and surface roles, readable on accent actions, stronger supporting text contrast | THEME04, THEME09, ACCESS04 |
 | Effects | Color fades at scroll edges and backdrop sampling behind toolbar controls | DEPTH02, DEPTH04 |
 
@@ -40,7 +40,7 @@ The listed dimensions are this app's chosen starting values from the rulebook. T
 
 ## Streak policy
 
-The habit editor exposes **Skips count towards streaks** for both tracking types. The default is off, preserving previous lengths. Off bridges skipped dates without adding days. On adds each skipped date and allows skips to start an individual streak. Changing the policy recalculates existing individual streak history. Skips remain visually distinct from completed dates and never make a perfect day. Habit strength retains its existing skip handling.
+The habit editor exposes skip counting for both tracking types. The daily switch defaults to off and bridges skipped dates without adding days. On adds each skipped date and allows skips to start an individual streak. Counted skips qualify for the combined Perfect Streak and appear checked in the habit streak card. Calendars retain striped skip cells. The global perfect-streak switch can also qualify skips for every habit. Unanswered habits are neutral, and entirely unanswered days earn no perfect day. Habit strength retains its existing skip handling.
 
 A calendar note preview is read only. Opening or closing it must never invoke short press completion, even when short press toggling is enabled. Edit entry opens a separate draft dialog for that habit and date.
 

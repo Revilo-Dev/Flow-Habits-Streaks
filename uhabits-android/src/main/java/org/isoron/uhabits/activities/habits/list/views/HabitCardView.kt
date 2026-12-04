@@ -24,7 +24,6 @@ import android.content.res.ColorStateList
 import android.graphics.PointF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
 import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Handler
@@ -208,11 +207,10 @@ class HabitCardView(
         }
 
         label = TextView(context).apply {
-            setTextAppearance(R.style.TextAppearance_Flow_Body)
+            setTextAppearance(R.style.TextAppearance_Flow_Supporting)
             setTypeface(typeface, Typeface.BOLD)
-            if (SDK_INT >= Build.VERSION_CODES.Q) {
-                breakStrategy = BREAK_STRATEGY_BALANCED
-            }
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
         }
 
         streakLabel = TextView(context).apply {

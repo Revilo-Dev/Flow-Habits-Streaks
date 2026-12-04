@@ -136,7 +136,9 @@ class FlowHabitStreakView(
         } else {
             ColorUtils.blendARGB(surface, Color.WHITE, 0.06f)
         }
-        val colors = if (state.todayComplete) intArrayOf(accent, gradientEnd) else intArrayOf(inactiveStart, inactiveEnd)
+        val todayCounts = state.todayComplete ||
+            (state.skipsCountTowardsStreaks && state.lastSevenDaysSkipped.lastOrNull() == true)
+        val colors = if (todayCounts) intArrayOf(accent, gradientEnd) else intArrayOf(inactiveStart, inactiveEnd)
         background = if (perfect) {
             perfectStreakBackground(colors, state.todayComplete)
         } else {
@@ -174,6 +176,7 @@ class FlowHabitStreakView(
             val isFutureDay = date.daysSince2000 > today.daysSince2000
             val skipOffset = date.daysUntil(today)
             val skipped = skipOffset in 0..6 && state.lastSevenDaysSkipped.getOrElse(6 - skipOffset) { false }
+            val countsTowardsStreak = complete || (skipped && state.skipsCountTowardsStreaks)
             val weekday = dayFormatter.shortWeekdayName(date)
             dayLabels[index].apply {
                 text = weekday.take(1).uppercase(Locale.getDefault())
@@ -184,7 +187,7 @@ class FlowHabitStreakView(
             dayMarks[index].apply {
                 setImageResource(
                     when {
-                        complete -> R.drawable.checkbox_checked
+                        countsTowardsStreak -> R.drawable.checkbox_checked
                         skipped -> R.drawable.flow_ic_skip
                         else -> R.drawable.checkbox_unchecked
                     }

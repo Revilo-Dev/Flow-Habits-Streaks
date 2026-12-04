@@ -68,6 +68,7 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
         widgetId: Int,
         options: Bundle
     ) {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context)) return
         try {
             updateDependencies(context)
             context.setTheme(R.style.WidgetTheme)
@@ -100,6 +101,7 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
         manager: AppWidgetManager,
         widgetIds: IntArray
     ) {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context)) return
         updateDependencies(context)
         context.setTheme(R.style.WidgetTheme)
         Thread {

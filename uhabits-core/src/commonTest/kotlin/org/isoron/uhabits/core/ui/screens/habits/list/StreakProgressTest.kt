@@ -17,6 +17,29 @@ import kotlin.test.assertTrue
 
 class StreakProgressTest : BaseUnitTest() {
     @Test
+    fun excludedHabitsCannotBreakOrCreatePerfectDays() {
+        val today = getToday()
+        val included = fixtures.createEmptyHabit()
+        val excluded = fixtures.createEmptyHabit().apply { includeInPerfectStreak = false }
+        included.computedEntries.add(Entry(today, Entry.YES_MANUAL))
+        excluded.computedEntries.add(Entry(today, Entry.NO))
+        excluded.computedEntries.add(Entry(today.minus(10), Entry.YES_MANUAL))
+        val state = StreakProgress.build(listOf(included, excluded), DayOfWeek.MONDAY)
+        assertEquals(1, state.current?.length)
+        assertEquals(today, state.firstDate)
+        assertEquals(2, state.habits.size)
+        assertEquals(1, state.habits.last().longest)
+        assertEquals(setOf(today), state.perfectDays)
+        included.includeInPerfectStreak = false
+        assertTrue(StreakProgress.build(listOf(included, excluded), DayOfWeek.MONDAY).perfectDays.isEmpty())
+        excluded.skipsCountTowardsStreaks = true
+        excluded.computedEntries.add(Entry(today, Entry.SKIP))
+        assertFalse(PerfectDays.isPerfect(listOf(excluded), today, countSkips = true))
+        excluded.includeInPerfectStreak = true
+        assertTrue(PerfectDays.isPerfect(listOf(excluded), today))
+    }
+
+    @Test
     fun globalSkipCountingJoinsPerfectStreaksWithoutChangingHabitRules() {
         val habit = fixtures.createEmptyHabit()
         val other = fixtures.createEmptyHabit()
@@ -36,7 +59,11 @@ class StreakProgressTest : BaseUnitTest() {
         habit.skipsCountTowardsStreaks = true
         val daily = StreakProgress.build(listOf(habit, other), DayOfWeek.MONDAY)
         assertEquals(3, daily.habits.first().current)
-        assertEquals(1, daily.current?.length)
+        assertEquals(3, daily.current?.length)
+        other.computedEntries.add(Entry(today, Entry.SKIP))
+        assertFalse(PerfectDays.isPerfect(listOf(habit, other), today))
+        other.skipsCountTowardsStreaks = true
+        assertTrue(PerfectDays.isPerfect(listOf(habit, other), today))
     }
 
     @Test
@@ -50,7 +77,7 @@ class StreakProgressTest : BaseUnitTest() {
         }
         val other = fixtures.createEmptyHabit()
         assertFalse(PerfectDays.isPerfect(emptyList(), today, true))
-        assertFalse(PerfectDays.isPerfect(listOf(skipped, other), today, true))
+        assertTrue(PerfectDays.isPerfect(listOf(skipped, other), today, true))
         other.computedEntries.add(Entry(today, Entry.NO))
         assertFalse(PerfectDays.isPerfect(listOf(skipped, other), today, true))
         other.computedEntries.add(Entry(today, Entry.SKIP))
@@ -107,7 +134,9 @@ class StreakProgressTest : BaseUnitTest() {
         assertEquals(2, state.habits.single().longest)
         assertFalse(today.minus(1) in state.perfectDays)
         habit.skipsCountTowardsStreaks = true
-        assertEquals(3, StreakProgress.build(listOf(habit), DayOfWeek.SUNDAY).habits.single().longest)
+        val counted = StreakProgress.build(listOf(habit), DayOfWeek.SUNDAY)
+        assertEquals(3, counted.habits.single().longest)
+        assertEquals(3, counted.current?.length)
     }
 
     @Test
@@ -122,7 +151,7 @@ class StreakProgressTest : BaseUnitTest() {
         assertFalse(PerfectDays.isComplete(habit, today))
         habit.computedEntries.add(Entry(today, 0))
         assertTrue(PerfectDays.isComplete(habit, today))
-        assertFalse(PerfectDays.isPerfect(listOf(habit, other), today))
+        assertTrue(PerfectDays.isPerfect(listOf(habit, other), today))
         other.computedEntries.add(Entry(today, Entry.YES_AUTO))
         assertEquals(1, StreakProgress.build(listOf(habit, other), DayOfWeek.MONDAY).perfectDays.size)
         habit.computedEntries.add(Entry(today, Entry.SKIP))
@@ -137,5 +166,20 @@ class StreakProgressTest : BaseUnitTest() {
         val state = StreakProgress.build(listOf(habit), DayOfWeek.MONDAY)
         assertEquals(null, state.current)
         assertEquals(1, state.previous.single().length)
+    }
+
+    @Test
+    fun unansweredHabitsDoNotBreakPerfectDaysButExplicitFailuresDo() {
+        val today = getToday()
+        val habit = fixtures.createEmptyHabit()
+        val laterHabit = fixtures.createEmptyHabit()
+        for (offset in 0..4) habit.computedEntries.add(Entry(today.minus(offset), Entry.YES_MANUAL))
+        laterHabit.computedEntries.add(Entry(today, Entry.YES_MANUAL))
+        val state = StreakProgress.build(listOf(habit, laterHabit), DayOfWeek.MONDAY)
+        assertEquals(5, state.current?.length)
+        assertEquals(5, state.perfectDays.size)
+        laterHabit.computedEntries.add(Entry(today.minus(2), Entry.NO))
+        assertEquals(2, StreakProgress.build(listOf(habit, laterHabit), DayOfWeek.MONDAY).current?.length)
+        assertFalse(PerfectDays.isPerfect(listOf(habit, laterHabit), today.minus(5)))
     }
 }

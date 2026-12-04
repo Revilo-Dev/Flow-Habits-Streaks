@@ -50,7 +50,7 @@ class HabitCheckInManager(
     // Replace the pending daily alarm and clear progress when the feature is disabled
     fun configure() {
         alarms.cancel(dailyIntent())
-        if (!settings.getBoolean(KEY_ENABLED, false)) {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context) || !settings.getBoolean(KEY_ENABLED, false)) {
             finish()
             return
         }
@@ -60,6 +60,7 @@ class HabitCheckInManager(
 
     @Synchronized
     fun onDailyAlarm() {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context)) return
         if (!settings.getBoolean(KEY_ENABLED, false)) return
         showNow()
         scheduleDaily()
@@ -67,6 +68,7 @@ class HabitCheckInManager(
 
     @Synchronized
     fun showNow(): StartResult {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context)) return StartResult.DISABLED
         if (!settings.getBoolean(KEY_ENABLED, false)) return StartResult.DISABLED
         val reminderTime = System.currentTimeMillis()
         if (dueHabits().isEmpty()) return StartResult.NO_HABITS

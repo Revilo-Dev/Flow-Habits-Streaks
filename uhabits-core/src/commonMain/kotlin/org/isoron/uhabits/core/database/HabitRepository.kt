@@ -27,7 +27,8 @@ data class HabitData(
     var uuid: String? = null,
     var icon: String = "",
     var skipsCountTowardsStreaks: Boolean = false,
-    var skipsCountTowardsWeeklyStreak: Boolean = false
+    var skipsCountTowardsWeeklyStreak: Boolean = false,
+    var includeInPerfectStreak: Boolean = true
 )
 
 class HabitRepository(private val db: Database) {
@@ -36,7 +37,7 @@ class HabitRepository(private val db: Database) {
             """SELECT id, name, description, question, freq_num, freq_den, color,
                position, reminder_hour, reminder_min, reminder_days, highlight,
                archived, type, target_value, target_type, unit, uuid, icon,
-               skips_count_towards_streaks, skips_count_towards_weekly_streak
+               skips_count_towards_streaks, skips_count_towards_weekly_streak, include_in_perfect_streak
                FROM Habits ORDER BY position"""
         )
     }
@@ -46,8 +47,8 @@ class HabitRepository(private val db: Database) {
             """INSERT INTO Habits(name, description, question, freq_num, freq_den,
                color, position, reminder_hour, reminder_min, reminder_days,
                highlight, archived, type, target_value, target_type, unit, uuid, icon,
-               skips_count_towards_streaks, skips_count_towards_weekly_streak)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+               skips_count_towards_streaks, skips_count_towards_weekly_streak, include_in_perfect_streak)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
         )
     }
 
@@ -56,8 +57,8 @@ class HabitRepository(private val db: Database) {
             """INSERT INTO Habits(id, name, description, question, freq_num, freq_den,
                color, position, reminder_hour, reminder_min, reminder_days,
                highlight, archived, type, target_value, target_type, unit, uuid, icon,
-               skips_count_towards_streaks, skips_count_towards_weekly_streak)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+               skips_count_towards_streaks, skips_count_towards_weekly_streak, include_in_perfect_streak)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
         )
     }
 
@@ -67,7 +68,7 @@ class HabitRepository(private val db: Database) {
                freq_den=?, color=?, position=?, reminder_hour=?, reminder_min=?,
                reminder_days=?, highlight=?, archived=?, type=?, target_value=?,
                target_type=?, unit=?, uuid=?, icon=?, skips_count_towards_streaks=?,
-               skips_count_towards_weekly_streak=? WHERE id=?"""
+               skips_count_towards_weekly_streak=?, include_in_perfect_streak=? WHERE id=?"""
         )
     }
 
@@ -101,7 +102,7 @@ class HabitRepository(private val db: Database) {
     fun update(data: HabitData) {
         updateStmt.reset()
         bindForInsert(updateStmt, data)
-        updateStmt.bindLong(21, data.id!!)
+        updateStmt.bindLong(22, data.id!!)
         updateStmt.step()
     }
 
@@ -137,6 +138,7 @@ class HabitRepository(private val db: Database) {
         stmt.bindText(18 + o, data.icon)
         stmt.bindInt(19 + o, if (data.skipsCountTowardsStreaks) 1 else 0)
         stmt.bindInt(20 + o, if (data.skipsCountTowardsWeeklyStreak) 1 else 0)
+        stmt.bindInt(21 + o, if (data.includeInPerfectStreak) 1 else 0)
     }
 
     private fun readRow(stmt: PreparedStatement): HabitData {
@@ -161,7 +163,8 @@ class HabitRepository(private val db: Database) {
             uuid = stmt.getTextOrNull(17),
             icon = stmt.getTextOrNull(18) ?: "",
             skipsCountTowardsStreaks = stmt.getInt(19) != 0,
-            skipsCountTowardsWeeklyStreak = stmt.getInt(20) != 0
+            skipsCountTowardsWeeklyStreak = stmt.getInt(20) != 0,
+            includeInPerfectStreak = stmt.getInt(21) != 0
         )
     }
 }

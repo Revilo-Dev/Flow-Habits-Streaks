@@ -51,6 +51,7 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.SeekBarPreference
+import androidx.preference.SwitchPreferenceCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import org.isoron.platform.time.DayOfWeek
@@ -68,6 +69,7 @@ import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.notifications.AndroidNotificationTray.Companion.createAndroidNotificationChannel
 import org.isoron.uhabits.notifications.HabitCheckInManager
 import org.isoron.uhabits.notifications.RingtoneManager
+import org.isoron.uhabits.utils.DeveloperProfile
 import org.isoron.uhabits.utils.FlowAccent
 import org.isoron.uhabits.utils.FlowBlurSettings
 import org.isoron.uhabits.utils.StyledResources
@@ -121,6 +123,13 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         setResultOnPreferenceClick("exportDB", RESULT_EXPORT_DB)
         setResultOnPreferenceClick("repairDB", RESULT_REPAIR_DB)
         setResultOnPreferenceClick("bugReport", RESULT_BUG_REPORT)
+        findPreference(DeveloperProfile.KEY).setOnPreferenceChangeListener { preference, value ->
+            preference.isEnabled = false
+            (requireActivity().application as HabitsApplication).switchTestProfile(requireActivity(), value as Boolean) {
+                (preference as SwitchPreferenceCompat).isChecked = value
+            }
+            false
+        }
     }
 
     override fun onCreatePreferences(bundle: Bundle?, s: String?) {
@@ -300,9 +309,13 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         ringtoneManager = RingtoneManager(requireActivity())
         sharedPrefs = preferenceManager.sharedPreferences
         sharedPrefs!!.registerOnSharedPreferenceChangeListener(this)
-        if (!prefs.isDeveloper) {
-            val devCategory = findPreference("devCategory") as PreferenceCategory
-            devCategory.isVisible = false
+        val developerOnly = requireActivity().intent.getBooleanExtra("developerSettings", false)
+        (findPreference("devCategory") as PreferenceCategory).isVisible = prefs.isDeveloper
+        if (developerOnly) {
+            for (index in 0 until preferenceScreen.preferenceCount) {
+                val category = preferenceScreen.getPreference(index)
+                category.isVisible = category.key == "devCategory"
+            }
         }
         updateWeekdayPreference()
         updatePublicBackupFolderSummary()

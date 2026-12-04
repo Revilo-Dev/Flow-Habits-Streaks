@@ -32,6 +32,7 @@ data class Habit(
     var icon: String = "",
     var skipsCountTowardsWeeklyStreak: Boolean = false,
     var skipsCountTowardsStreaks: Boolean = false,
+    var includeInPerfectStreak: Boolean = true,
     var name: String = "",
     var position: Int = 0,
     var question: String = "",
@@ -124,6 +125,7 @@ data class Habit(
         this.icon = other.icon
         this.skipsCountTowardsWeeklyStreak = other.skipsCountTowardsWeeklyStreak
         this.skipsCountTowardsStreaks = other.skipsCountTowardsStreaks
+        this.includeInPerfectStreak = other.includeInPerfectStreak
         this.name = other.name
         this.position = other.position
         this.question = other.question
@@ -147,6 +149,7 @@ data class Habit(
         if (icon != other.icon) return false
         if (skipsCountTowardsWeeklyStreak != other.skipsCountTowardsWeeklyStreak) return false
         if (skipsCountTowardsStreaks != other.skipsCountTowardsStreaks) return false
+        if (includeInPerfectStreak != other.includeInPerfectStreak) return false
         if (name != other.name) return false
         if (position != other.position) return false
         if (question != other.question) return false
@@ -169,6 +172,7 @@ data class Habit(
         result = 31 * result + icon.hashCode()
         result = 31 * result + skipsCountTowardsWeeklyStreak.hashCode()
         result = 31 * result + skipsCountTowardsStreaks.hashCode()
+        result = 31 * result + includeInPerfectStreak.hashCode()
         result = 31 * result + name.hashCode()
         result = 31 * result + position
         result = 31 * result + question.hashCode()

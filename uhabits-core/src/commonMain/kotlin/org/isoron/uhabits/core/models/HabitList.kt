@@ -180,7 +180,8 @@ abstract class HabitList : Iterable<Habit> {
             "Target Value",
             "Archived?",
             "Count Skips Towards Weekly Streak",
-            "Count Skips Towards Streak"
+            "Count Skips Towards Streak",
+            "Include in Perfect Streak"
         )
         sb.append(csvLine(header))
         for (habit in this) {
@@ -199,7 +200,8 @@ abstract class HabitList : Iterable<Habit> {
                 if (habit.isNumerical) format("%.1f", habit.targetValue) else "",
                 habit.isArchived.toString(),
                 habit.skipsCountTowardsWeeklyStreak.toString(),
-                habit.skipsCountTowardsStreaks.toString()
+                habit.skipsCountTowardsStreaks.toString(),
+                habit.includeInPerfectStreak.toString()
             )
             sb.append(csvLine(cols))
         }

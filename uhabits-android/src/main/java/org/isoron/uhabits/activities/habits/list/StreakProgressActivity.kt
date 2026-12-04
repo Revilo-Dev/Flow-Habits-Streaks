@@ -69,7 +69,9 @@ class StreakProgressActivity : FlowActivity(), CommandRunner.Listener {
         binding.root.applyRootViewInsets()
         binding.appBar.applyToolbarInsets()
         binding.streakScroll.applyFlowContentInsets(includeBottom = true)
-        binding.appBar.bindFlowHeader(binding.toolbar)
+        binding.appBar.bindFlowHeader(binding.toolbar, expandedContent = binding.largeHeader) { collapsed, _ ->
+            binding.toolbar.title = if (collapsed) getString(R.string.flow_streak_progress) else ""
+        }
         binding.root.addFlowScrollFades(binding.streakScroll)
         val background = binding.root.sres.getColor(R.attr.flowBackgroundColor)
         val light = ColorUtils.calculateLuminance(background) > 0.5

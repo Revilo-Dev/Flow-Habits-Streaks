@@ -48,6 +48,10 @@ class ShowHabitView(context: Context) : FrameLayout(context) {
 
     init {
         addView(binding.root)
+        binding.currentStreakCard.setOnClickListener {
+            binding.appBar.setExpanded(false, true)
+            binding.scrollView.smoothScrollTo(0, binding.historyCard.top)
+        }
         val scrollFades = binding.root.addFlowScrollFades(
             scrollable = binding.scrollView,
             bottomHeight = resources.getDimensionPixelSize(R.dimen.flow_scroll_edge_fade_size) / 2
@@ -115,13 +119,7 @@ class ShowHabitView(context: Context) : FrameLayout(context) {
         binding.barCard.setState(data.bar)
         binding.overviewCard.visibility = if (data.isNumerical) GONE else VISIBLE
         binding.targetCard.visibility = if (data.isNumerical) VISIBLE else GONE
-        binding.largeHeader.minimumHeight = resources.getDimensionPixelSize(
-            if (data.isNumerical) {
-                R.dimen.flow_header_content_numerical_min_height
-            } else {
-                R.dimen.flow_header_content_min_height
-            }
-        )
+        binding.largeHeader.minimumHeight = 0
         binding.largeHeader.requestLayout()
 
         val cardElevation = if (isLight) dim(R.dimen.flow_card_elevation) else 0f

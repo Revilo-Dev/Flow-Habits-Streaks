@@ -307,6 +307,14 @@
             android:title="Development">
 
         <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="enableTestProfile"
+            android:title="@string/flow_test_profile"
+            android:summary="@string/flow_test_profile_summary"
+            app:iconSpaceReserved="false"
+            app:widgetLayout="@layout/flow_preference_switch" />
+
+        <SwitchPreferenceCompat
                 android:defaultValue="false"
                 android:key="pref_developer"
                 android:title="Enable developer mode"

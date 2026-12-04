@@ -35,13 +35,6 @@
         android:layout_width="match_parent"
         android:layout_height="160dp"/>
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/flow_medium_spacing"
-        android:text="@string/flow_calendar_legend"
-        android:textAppearance="@style/TextAppearance.Flow.Supporting" />
-
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/edit"
         android:layout_width="@dimen/flow_min_touch_target"

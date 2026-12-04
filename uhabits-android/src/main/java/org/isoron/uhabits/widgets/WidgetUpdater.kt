@@ -70,6 +70,7 @@ class WidgetUpdater(
     }
 
     fun updateWidgets(modifiedHabitId: Long?) {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context)) return
         taskRunner.execute {
             updateWidgets(modifiedHabitId, CheckmarkWidgetProvider::class.java)
             updateWidgets(modifiedHabitId, HistoryWidgetProvider::class.java)

@@ -15,7 +15,8 @@
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/collapsingToolbar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/flow_settings_header_expanded_height"
+            android:layout_height="wrap_content"
+            app:titleEnabled="false"
             app:collapsedTitleTextColor="@android:color/transparent"
             app:contentScrim="@android:color/transparent"
             app:expandedTitleGravity="center"
@@ -25,6 +26,22 @@
             app:title="@string/flow_streak_progress"
             app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
             app:statusBarScrim="@android:color/transparent">
+            <LinearLayout
+                android:id="@+id/largeHeader"
+                style="@style/ShowHabit.Flow.HeaderContent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/flow_toolbar_height"
+                app:layout_collapseMode="parallax"
+                app:layout_collapseParallaxMultiplier="0.7">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/flow_streak_progress"
+                    android:textAppearance="@style/TextAppearance.Flow.ScreenTitle" />
+                <org.isoron.uhabits.activities.habits.show.views.FlowHabitStreakView
+                    android:id="@+id/currentStreakCard"
+                    style="@style/ShowHabit.Flow.HeaderStreakCard" />
+            </LinearLayout>
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
@@ -55,14 +72,6 @@
             <org.isoron.uhabits.activities.habits.show.views.OverviewCardView
                 android:id="@+id/overviewCard"
                 style="@style/ShowHabit.Flow.BodyCard" />
-
-            <org.isoron.uhabits.activities.habits.show.views.FlowHabitStreakView
-                android:id="@+id/currentStreakCard"
-                style="@style/ShowHabit.Flow.HeaderStreakCard"
-                android:layout_marginStart="@dimen/flow_body_padding"
-                android:layout_marginEnd="@dimen/flow_body_padding"
-                android:layout_marginTop="0dp"
-                android:layout_marginBottom="@dimen/flow_card_spacing" />
 
             <org.isoron.uhabits.activities.habits.show.views.HistoryCardView
                 android:id="@+id/historyCard"

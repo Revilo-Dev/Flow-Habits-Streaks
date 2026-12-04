@@ -234,7 +234,8 @@ class SQLiteHabitList(private val modelFactory: ModelFactory) : HabitList() {
                 uuid = habit.uuid,
                 icon = habit.icon,
                 skipsCountTowardsStreaks = habit.skipsCountTowardsStreaks,
-                skipsCountTowardsWeeklyStreak = habit.skipsCountTowardsWeeklyStreak
+                skipsCountTowardsWeeklyStreak = habit.skipsCountTowardsWeeklyStreak,
+                includeInPerfectStreak = habit.includeInPerfectStreak
             )
         }
 
@@ -255,6 +256,7 @@ class SQLiteHabitList(private val modelFactory: ModelFactory) : HabitList() {
             habit.icon = data.icon
             habit.skipsCountTowardsStreaks = data.skipsCountTowardsStreaks
             habit.skipsCountTowardsWeeklyStreak = data.skipsCountTowardsWeeklyStreak
+            habit.includeInPerfectStreak = data.includeInPerfectStreak
             if (data.reminderHour != null && data.reminderMin != null) {
                 habit.reminder = Reminder(
                     data.reminderHour!!,

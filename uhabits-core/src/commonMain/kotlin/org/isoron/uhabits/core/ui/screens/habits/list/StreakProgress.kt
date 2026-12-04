@@ -43,7 +43,8 @@ data class StreakProgress(
         ): StreakProgress {
             val today = getToday()
             val habits = allHabits.filter { !it.isArchived }
-            val firstDate = habits.mapNotNull { it.computedEntries.getKnown().lastOrNull()?.date }
+            val firstDate = habits.filter { it.includeInPerfectStreak }
+                .mapNotNull { it.computedEntries.getKnown().lastOrNull()?.date }
                 .minOrNull()?.coerceAtMost(today) ?: today
             val perfectDays = mutableSetOf<LocalDate>()
             val streaks = mutableListOf<Streak>()
@@ -63,7 +64,7 @@ data class StreakProgress(
                 val history = StreakList().apply {
                     recompute(
                         habit.computedEntries,
-                        firstDate,
+                        habit.computedEntries.getKnown().lastOrNull()?.date?.coerceAtMost(today) ?: today,
                         today,
                         habit.isNumerical,
                         habit.targetValue,

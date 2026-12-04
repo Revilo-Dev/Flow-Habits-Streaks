@@ -8,7 +8,7 @@ class MigrationTest {
     @Test
     fun testMigrateFromScratch() = runTest {
         val db = TestDatabaseHelper.createEmptyDatabase()
-        assertEquals(28, db.getVersion())
+        assertEquals(29, db.getVersion())
 
         db.run(
             """
@@ -24,13 +24,15 @@ class MigrationTest {
         )
 
         val stmt = db.prepareStatement(
-            "select name, icon, skips_count_towards_streaks, skips_count_towards_weekly_streak from Habits where id = 1"
+            "select name, icon, skips_count_towards_streaks, skips_count_towards_weekly_streak, " +
+                "include_in_perfect_streak from Habits where id = 1"
         )
         assertEquals(StepResult.ROW, stmt.step())
         assertEquals("Test", stmt.getText(0))
         assertEquals("", stmt.getText(1))
         assertEquals(0, stmt.getInt(2))
         assertEquals(0, stmt.getInt(3))
+        assertEquals(1, stmt.getInt(4))
         stmt.finalize()
 
         db.close()

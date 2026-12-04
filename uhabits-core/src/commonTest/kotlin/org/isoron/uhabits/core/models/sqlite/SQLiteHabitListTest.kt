@@ -85,15 +85,18 @@ class SQLiteHabitListTest : BaseUnitTest() {
         val habit = habitsArray.first()
         habit.skipsCountTowardsWeeklyStreak = true
         habit.skipsCountTowardsStreaks = true
+        habit.includeInPerfectStreak = false
         habitList.update(habit)
         (habitList as SQLiteHabitList).reload()
         val loaded = habitList.getById(habit.id!!)!!
         assertEquals(true, loaded.skipsCountTowardsWeeklyStreak)
         assertEquals(true, loaded.skipsCountTowardsStreaks)
+        assertEquals(false, loaded.includeInPerfectStreak)
         val copy = modelFactory.buildHabit()
         copy.copyFrom(loaded)
         assertEquals(true, copy.skipsCountTowardsWeeklyStreak)
         assertEquals(true, copy.skipsCountTowardsStreaks)
+        assertEquals(false, copy.includeInPerfectStreak)
     }
 
     @Test

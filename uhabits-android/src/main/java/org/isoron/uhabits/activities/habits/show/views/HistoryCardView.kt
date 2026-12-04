@@ -35,7 +35,11 @@ import java.util.Locale
 class HistoryCardView(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
 
     private var binding = ShowHabitHistoryBinding.inflate(LayoutInflater.from(context), this)
-    private var presenter: HistoryCardPresenter? = null
+
+    init {
+        binding.historyChart.isReadOnly = true
+    }
+
     val chartView get() = binding.historyChart
 
     val dataOffset: Int get() = chartView.view?.dataOffset ?: 0
@@ -62,14 +66,12 @@ class HistoryCardView(context: Context, attrs: AttributeSet) : LinearLayout(cont
             defaultSquare = state.defaultSquare,
             notesIndicators = state.notesIndicators,
             firstWeekday = state.firstWeekday,
-            onDateClickedListener = presenter ?: object : OnDateClickedListener {}
+            onDateClickedListener = object : OnDateClickedListener {}
         ).apply { dataOffset = offset }
         chartView.postInvalidate()
     }
 
     fun setListener(presenter: HistoryCardPresenter) {
-        this.presenter = presenter
-        (chartView.view as? HistoryChart)?.onDateClickedListener = presenter
         binding.edit.setOnClickListener { presenter.onClickEditButton() }
     }
 }

@@ -37,24 +37,31 @@ object DatabaseUtils {
 
     @JvmStatic
     fun getDatabaseFile(context: Context): File {
-        val databaseFilename = databaseFilename
+        val databaseFilename = databaseFilename(context)
         val root = context.filesDir.path
         return File("$root/../databases/$databaseFilename")
     }
 
-    private val databaseFilename: String
-        get() {
-            var databaseFilename: String = DATABASE_FILENAME
-            if (isTestMode()) databaseFilename = "test.db"
-            return databaseFilename
+    private fun databaseFilename(context: Context): String {
+        return when {
+            isTestMode() && DeveloperProfile.isEnabled(context) -> "developer-instrumentation.db"
+            isTestMode() -> "test.db"
+            DeveloperProfile.isEnabled(context) -> "developer-profile.db"
+            else -> DATABASE_FILENAME
         }
+    }
 
     fun initializeDatabase(context: Context?) {
         opener = HabitsDatabaseOpener(
             context!!,
-            databaseFilename,
+            databaseFilename(context),
             DATABASE_VERSION
         )
+    }
+
+    fun closeDatabase() {
+        opener?.close()
+        opener = null
     }
 
     @JvmStatic

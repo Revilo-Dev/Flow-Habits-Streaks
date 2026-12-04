@@ -5,9 +5,10 @@
     <color name="flow_streak_aqua">#35D6D0</color>
     <string name="flow_theming_enabled">Use colour theming</string>
     <string name="flow_theming_enabled_summary">Apply wallpaper or custom accent colours. Turn off to use Flow colours.</string>
-    <string name="flow_streak_progress">Perfect streaks</string>
+    <string name="flow_streak_progress">Perfect Streak</string>
+    <string name="flow_include_in_perfect_streak">Include in Perfect Streak</string>
     <string name="flow_streak_totals">Streak totals</string>
-    <string name="flow_streak_progress_description">Perfect days complete every active habit. Skips also count when enabled in Settings.</string>
+    <string name="flow_streak_progress_description">Perfect days use habits with Include in Perfect Streak enabled. Unanswered habits are ignored. Skips count when enabled for the habit or in Settings.</string>
     <string name="flow_streak_current">Current</string>
     <string name="flow_streak_best">Longest</string>
     <string name="flow_streak_total">Perfect days</string>

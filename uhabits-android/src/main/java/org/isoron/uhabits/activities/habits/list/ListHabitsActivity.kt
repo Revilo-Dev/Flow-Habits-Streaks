@@ -172,6 +172,7 @@ class ListHabitsActivity : FlowActivity(), Preferences.Listener {
     }
 
     private fun scheduleReminders() {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(this)) return
         appComponent.reminderScheduler.scheduleAll()
     }
 

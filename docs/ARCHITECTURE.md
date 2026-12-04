@@ -23,7 +23,7 @@ The release application ID is `dev.revilodev.flow`, and the debug variant instal
 
 [HabitsApplication](../uhabits-android/src/main/java/org/isoron/uhabits/HabitsApplication.kt) performs the following startup sequence:
 
-1. Select the production database or the isolated test database.
+1. Select the normal database, the isolated developer profile database, or the instrumented test database.
 2. Initialize the database opener and application dependency component.
 3. Read preferences and set the current tracking date with the configured midnight delay.
 4. Recompute derived data for all habits.
@@ -33,6 +33,14 @@ The release application ID is `dev.revilodev.flow`, and the debug variant instal
 When an unsupported database version is raised during initialization, the application has a recovery path that renames the old file with an invalid suffix before reinitializing. Database upgrades reject schemas older than the migration baseline, and downgrades are unsupported.
 
 Dependencies use kotlin inject with KSP generation. Application components live under `uhabits-android/src/main/java/org/isoron/uhabits/inject/`. Activity and receiver components provide narrower lifetimes and connect Android implementations to core interfaces.
+
+The developer profile uses `developer-profile.db`, independently of the normal and
+instrumented databases. The five-tap About shortcut opens developer settings.
+Switching profiles drains queued tasks, detaches shared listeners, reopens the
+selected database, rebuilds the application component, and clears the activity
+stack. `TestProfile` seeds an empty developer database with 15 habits and recent
+entries; existing test data is retained. Automatic backups and external habit
+integrations are suspended while the developer profile is active.
 
 ## The path from an answer to the screen
 
@@ -73,7 +81,7 @@ Metadata includes name, description, question, frequency, color, icon, type, uni
 
 [SQLiteEntryList](../uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/models/sqlite/SQLiteEntryList.kt) loads a habit's saved answers lazily. Saving an answer replaces the row for that habit and date. EntryRepository maps records to the inherited `Repetitions` table.
 
-The database filename and schema version are defined in [Constants.kt](../uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/Constants.kt). The current schema version is 27. Numbered SQL migrations live under [assets/main/migrations](../uhabits-core/assets/main/migrations/); migration 26 adds the icon field and migration 27 adds the per-habit skip counting flag with a false default. Android includes the shared core assets in its own asset set.
+The database filename and schema version are defined in [Constants.kt](../uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/Constants.kt). The current schema version is 29. Numbered SQL migrations live under [assets/main/migrations](../uhabits-core/assets/main/migrations/); migration 26 adds the icon field, migrations 27 and 28 add per-habit skip counting flags with false defaults, and migration 29 adds perfect-streak inclusion with a true default for existing rows. Android includes the shared core assets in its own asset set.
 
 Changes to persisted habit fields can affect the schema, HabitData, repository binding and reading order, SQLite model mappings, import queries, and export metadata. Update those together. Do not reorder prepared statement columns without updating their bindings.
 
@@ -110,7 +118,7 @@ Completion is deliberately consumer-specific:
 | Consumer | At most behavior | Skip behavior |
 | --- | --- | --- |
 | General completed-today filter | Remains incomplete so further entries can be recorded | Does not count as a boolean completion |
-| Individual streak and perfect day logic | Requires a known value within the target | Bridges an individual streak or adds days under the habit policy; cannot make a perfect day |
+| Individual streak and perfect day logic | Requires a known value within the target | Bridges an individual streak or adds days under the habit policy; qualifies for a perfect day under the daily habit policy or global skip setting |
 | Daily check-in | Treats any known value as answered | For at most habits the known-value rule also includes the skip sentinel |
 
 Do not replace these paths with one shared predicate without deciding how each feature should change.
@@ -121,7 +129,7 @@ The launcher alias resolves to ListHabitsActivity. It coordinates the root view,
 
 [HabitCardListCache](../uhabits-core/src/commonMain/kotlin/org/isoron/uhabits/core/ui/screens/habits/list/HabitCardListCache.kt) fetches row scores, streaks, answers, and notes away from scrolling. It reuses existing values while refreshing and publishes row differences through adapter callbacks. Entry commands can refresh one habit; broader commands refresh the whole list.
 
-Home completion and perfect streak summaries use every non-archived habit, independently of the filtered rows. A perfect day requires a nonempty active set and a completion for every habit. The current perfect streak can continue through yesterday when today is incomplete. Since the active set is evaluated now, changing archives can change historical perfect day results.
+Home completion summaries use every non-archived habit, independently of the filtered rows. Perfect streaks use the same active set after filtering out habits whose `includeInPerfectStreak` flag is false. The flag defaults to true, is saved with habit metadata, and is carried through copies, imports, backups, and CSV exports. A perfect day requires at least one answered included habit and every answered included habit must qualify. Unanswered habits are neutral. A skip qualifies under that habit daily skip policy or the global skip setting. Explicit misses and numerical target failures prevent a perfect day. The current perfect streak can continue through yesterday when today is incomplete. Since the active set is evaluated now, changing archives or inclusion can change historical perfect day results. Individual habit streak summaries remain available even for excluded habits.
 
 HistoryCardPresenter routes noted dates to a read-only EntryNotePopup before any short press toggle. Its Edit entry action opens the appropriate answer dialog. AccessibleHistoryChartView exposes individual day nodes and a direct edit action. Restored answer dialogs retain draft values and notes and use saved habit and date arguments if their callback was recreated.
 

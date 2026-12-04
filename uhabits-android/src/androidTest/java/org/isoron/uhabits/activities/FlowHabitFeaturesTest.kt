@@ -78,13 +78,15 @@ class FlowHabitFeaturesTest {
     }
 
     @Test
-    fun skipPolicySurvivesRecreationAndSavesOnlyWhenConfirmed() {
+    fun streakSettingsSurviveRecreationAndSaveOnlyWhenConfirmed() {
         val intent = Intent(app, EditHabitActivity::class.java).putExtra("habitId", habit.id!!)
         val editor = ActivityScenario.launch<EditHabitActivity>(intent)
         scenario = editor
         editor.onActivity {
             assertFalse(it.findViewById<SwitchCompat>(R.id.countSkipsStreak).isChecked)
             it.findViewById<SwitchCompat>(R.id.countSkipsStreak).performClick()
+            assertTrue(it.findViewById<SwitchCompat>(R.id.includeInPerfectStreak).isChecked)
+            it.findViewById<SwitchCompat>(R.id.includeInPerfectStreak).performClick()
         }
         editor.recreate()
         val saved = CountDownLatch(1)
@@ -96,12 +98,15 @@ class FlowHabitFeaturesTest {
         editor.onActivity {
             assertTrue(it.findViewById<SwitchCompat>(R.id.countSkipsStreak).isChecked)
             assertFalse(habit.skipsCountTowardsStreaks)
+            assertFalse(it.findViewById<SwitchCompat>(R.id.includeInPerfectStreak).isChecked)
+            assertTrue(habit.includeInPerfectStreak)
             app.component.commandRunner.addListener(listener)
             it.findViewById<android.view.View>(R.id.buttonSave).performClick()
         }
         assertTrue(saved.await(5, TimeUnit.SECONDS))
         instrumentation.runOnMainSync { app.component.commandRunner.removeListener(listener) }
         assertTrue(habit.skipsCountTowardsStreaks)
+        assertFalse(habit.includeInPerfectStreak)
         assertEquals(3, habit.streaks.getBest(1).single().length)
     }
 

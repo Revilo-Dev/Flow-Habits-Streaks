@@ -221,8 +221,7 @@ class ListHabitsRootView(
         appBar.addView(
             header,
             AppBarLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                scrollFlags = AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL or
-                    AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED
+                scrollFlags = 0
             }
         )
         header.setBackgroundColor(flowBackground)

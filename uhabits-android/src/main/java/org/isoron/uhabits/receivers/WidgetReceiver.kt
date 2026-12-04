@@ -47,6 +47,7 @@ internal abstract class WidgetComponent(
  */
 class WidgetReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context)) return
         val app = context.applicationContext as HabitsApplication
         val component = WidgetComponent::class.create(app.component)
         val parser = app.component.intentParser

@@ -250,6 +250,15 @@
                         android:layout_height="wrap_content"
                         android:text="@string/flow_count_skips_streak"
                         android:textColor="?attr/flowTextPrimaryColor" />
+                    <View style="@style/Flow.Form.Divider" />
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/includeInPerfectStreak"
+                        style="@style/Widget.Flow.Switch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/flow_include_in_perfect_streak"
+                        android:textColor="?attr/flowTextPrimaryColor" />
                 </LinearLayout>
             </LinearLayout>
 

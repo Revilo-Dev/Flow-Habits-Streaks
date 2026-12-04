@@ -18,6 +18,7 @@ class HabitRepositoryTest {
         assertEquals(data, repo.findAll().single())
         data.skipsCountTowardsStreaks = false
         data.skipsCountTowardsWeeklyStreak = true
+        data.includeInPerfectStreak = false
         repo.update(data)
         assertEquals(data, repo.findAll().single())
         db.close()
@@ -195,6 +196,7 @@ class HabitRepositoryTest {
             unit = "minutes",
             uuid = "550e8400-e29b-41d4-a716-446655440000",
             icon = "🧘",
+            includeInPerfectStreak = false,
             skipsCountTowardsStreaks = true
         )
         original.id = repo.insert(original)
@@ -219,6 +221,7 @@ class HabitRepositoryTest {
         assertEquals(original.uuid, loaded.uuid)
         assertEquals(original.icon, loaded.icon)
         assertEquals(original.skipsCountTowardsStreaks, loaded.skipsCountTowardsStreaks)
+        assertEquals(original.includeInPerfectStreak, loaded.includeInPerfectStreak)
         assertNotNull(loaded.id)
         assertEquals(original.id, loaded.id)
 

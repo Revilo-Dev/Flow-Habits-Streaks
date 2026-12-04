@@ -132,9 +132,10 @@ class FlowHomeSearchBar(context: Context) : LinearLayout(context) {
         isOpen = false
         onQueryChanged?.invoke("")
         onQueryChanged = null
-        hideKeyboard()
-        animateExpansion(0f, 180) {
+        animateExpansion(0f, 240) {
+            hideKeyboard()
             visibility = GONE
+            queryInput.text.clear()
             onDismiss?.invoke()
         }
     }

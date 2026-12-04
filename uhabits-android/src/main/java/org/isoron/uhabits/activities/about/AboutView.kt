@@ -87,7 +87,6 @@ class AboutView(
         binding.tvPrivacy.setOnClickListener { screen.showPrivacyPolicyWebsite() }
         binding.tvRate.setOnClickListener { screen.showRateAppWebsite() }
         binding.tvSource.setOnClickListener { screen.showSourceCodeWebsite() }
-        binding.tvTranslate.setOnClickListener { screen.showTranslationWebsite() }
         binding.tvVersion.setOnClickListener { screen.onPressDeveloperCountdown() }
         binding.tvVersion.text = resources.getString(R.string.version_n, "1.0.0")
         binding.outerLinearLayout.applyBottomInset()

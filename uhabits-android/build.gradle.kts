@@ -51,7 +51,7 @@ android {
     }
 
     defaultConfig {
-        versionCode = 20305
+        versionCode = 20306
         versionName = "1.1"
         minSdk = 24
         targetSdk = 36

@@ -35,6 +35,7 @@ import org.isoron.uhabits.core.models.Habit
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         if (context == null || intent == null) return
+        if (org.isoron.uhabits.utils.DeveloperProfile.isEnabled(context)) return
         if (intent.action == null) return
         lastReceivedIntent = intent
         val app = context.applicationContext as HabitsApplication

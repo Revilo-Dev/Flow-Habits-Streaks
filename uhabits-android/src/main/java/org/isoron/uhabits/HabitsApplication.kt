@@ -19,17 +19,26 @@
 
 package org.isoron.uhabits
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import androidx.preference.PreferenceManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.isoron.platform.time.computeToday
 import org.isoron.platform.time.setToday
 import org.isoron.uhabits.core.database.UnsupportedDatabaseVersionException
+import org.isoron.uhabits.core.models.TestProfile
 import org.isoron.uhabits.core.reminders.ReminderScheduler
 import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.notifications.HabitCheckInManager
 import org.isoron.uhabits.utils.DatabaseUtils
+import org.isoron.uhabits.utils.DeveloperProfile
 import org.isoron.uhabits.widgets.WidgetUpdater
 import java.io.File
 
@@ -42,16 +51,21 @@ class HabitsApplication : Application() {
     private lateinit var notificationTray: NotificationTray
     lateinit var checkInManager: HabitCheckInManager
         private set
+    private val profileScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     override fun onCreate() {
         super.onCreate()
         context = this
 
-        if (isTestMode()) {
+        if (isTestMode() && !DeveloperProfile.isEnabled(this)) {
             val db = DatabaseUtils.getDatabaseFile(context)
             if (db.exists()) db.delete()
         }
 
+        initializeProfile()
+    }
+
+    private fun initializeProfile() {
         try {
             DatabaseUtils.initializeDatabase(context)
         } catch (e: UnsupportedDatabaseVersionException) {
@@ -73,18 +87,21 @@ class HabitsApplication : Application() {
         setToday(computeToday(component.preferences.midnightDelayHours, 0))
 
         val habitList = component.habitList
+        if (DeveloperProfile.isEnabled(this)) TestProfile.populate(component.modelFactory, habitList)
         for (h in habitList) h.recompute()
 
         widgetUpdater = component.widgetUpdater.apply {
-            startListening()
-            scheduleStartDayWidgetUpdate()
+            if (!DeveloperProfile.isEnabled(this@HabitsApplication)) {
+                startListening()
+                scheduleStartDayWidgetUpdate()
+            }
         }
 
         reminderScheduler = component.reminderScheduler
-        reminderScheduler.startListening()
+        if (!DeveloperProfile.isEnabled(this)) reminderScheduler.startListening()
 
         notificationTray = component.notificationTray
-        notificationTray.startListening()
+        if (!DeveloperProfile.isEnabled(this)) notificationTray.startListening()
 
         // Daily check ins listen to the same completed commands as widgets and reminders
         checkInManager = HabitCheckInManager(this, habitList, component.commandRunner)
@@ -92,8 +109,26 @@ class HabitsApplication : Application() {
 
         val taskRunner = component.taskRunner
         taskRunner.execute {
-            reminderScheduler.scheduleAll()
+            if (!DeveloperProfile.isEnabled(this)) reminderScheduler.scheduleAll()
             widgetUpdater.updateWidgets()
+        }
+    }
+
+    fun switchTestProfile(activity: Activity, enabled: Boolean, onFinished: () -> Unit) {
+        profileScope.launch {
+            component.taskRunner.await()
+            reminderScheduler.stopListening()
+            widgetUpdater.stopListening()
+            notificationTray.stopListening()
+            checkInManager.stop()
+            PreferenceManager.getDefaultSharedPreferences(this@HabitsApplication)
+                .edit().putBoolean(DeveloperProfile.KEY, enabled).commit()
+            DatabaseUtils.closeDatabase()
+            initializeProfile()
+            onFinished()
+            val intent = packageManager.getLaunchIntentForPackage(packageName)!!
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            activity.startActivity(intent)
         }
     }
 
